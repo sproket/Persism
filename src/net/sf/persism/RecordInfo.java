@@ -4,7 +4,6 @@ import net.sf.persism.annotations.ConstructorProperties;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Parameter;
-import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.*;
@@ -15,11 +14,14 @@ import static net.sf.persism.Util.listEqualsIgnoreOrder;
 // todo Cache RecordInfo
 class RecordInfo<T> {
 
+    private static final Log log = Log.getLogger(RecordInfo.class);
+
+
     private final Map<String, PropertyInfo> propertyInfoByConstructorOrder;
     private final Constructor<T> constructor;
     private final Map<String, Integer> ordinals;
 
-    public RecordInfo(Class<T> objectClass, Map<String, PropertyInfo> properties, ResultSet rs) throws SQLException {
+    public RecordInfo(Class<T> objectClass, Map<String, PropertyInfo> properties, ResultSetMetaData rsmd) throws SQLException {
         // resultset may not have columns in the proper order
         // resultset may not have all columns
         // get column order based on which properties are found
@@ -27,6 +29,7 @@ class RecordInfo<T> {
 
         List<String> propertyNames = new ArrayList<>(properties.values().stream().map(propertyInfo -> propertyInfo.propertyName).toList());
         Constructor<T> selectedConstructor = findConstructor(objectClass, propertyNames);
+        // log.warn("property names? " + propertyNames);
 
         // now re-arrange by property order
         propertyInfoByConstructorOrder = new LinkedHashMap<>(selectedConstructor.getParameterCount());
@@ -40,7 +43,6 @@ class RecordInfo<T> {
 
         List<Class<?>> constructorTypes = new ArrayList<>(12);
         // put into ordinals the order to read from to match the constructor
-        ResultSetMetaData rsmd = rs.getMetaData();
         ordinals = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (int j = 1; j <= rsmd.getColumnCount(); j++) {
             ordinals.put(rsmd.getColumnLabel(j), j);
@@ -80,14 +82,32 @@ class RecordInfo<T> {
                 propertyNames.clear();
                 propertyNames.addAll(parameterNames);
                 selectedConstructor = constructor;
+                log.warn(objectClass.getName() + " root constructor found ", new Throwable(""));
                 break;
             }
 
-            // Check with ConstructorProperties
+//            // Check with ConstructorProperties
+//            // todo check for className to support older versions - we'll assume the .value() is an array like this one.
+//            for (Annotation annotation : constructor.getAnnotations()) {
+//                if (annotation.annotationType().getSimpleName().equals("ConstructorProperties")) {
+//                    try {
+//                        var method = annotation.annotationType().getDeclaredMethod("value");
+//                        Object value = method.invoke(annotation);
+//                        IO.println("MOO " + method.getName() + " " + value);
+//                        List<String> list = Arrays.asList((String[]) value);
+//                        IO.println("MOO " + method.getName() + " " + value + " " + list);
+//                    } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+//                        throw new RuntimeException(e);
+//                    }
+//                }
+//            }
+
             ConstructorProperties constructorProperties = constructor.getAnnotation(ConstructorProperties.class);
             if (constructorProperties != null) {
+
                 parameterNames = Arrays.asList(constructorProperties.value());
                 if (listEqualsIgnoreOrder(propertyNames, parameterNames)) {
+                    log.warn("ConstructorProperties found " + constructorProperties.name() + " " + parameterNames, new Throwable(""));
                     // re-arrange the propertyNames to match parameterNames
                     propertyNames.clear();
                     propertyNames.addAll(parameterNames);

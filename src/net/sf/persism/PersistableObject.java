@@ -5,7 +5,7 @@ import net.sf.persism.annotations.NotColumn;
 /**
  * Persism uses information from this class to detect which properties are modified in your data objects and only
  * includes those columns in the SQL UPDATE statements. Data objects can optionally inherit from this class.
- *
+ * <p><b>Not for use with records, value records or value classes.</b></p>
  * @author Dan Howard
  * @since 9/15/11 7:14 AM
  */

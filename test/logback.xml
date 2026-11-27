@@ -48,9 +48,9 @@
 
     <logger name="org" level="ERROR"/>
 
-    <logger name="net.sf.persism" level="DEBUG"/>
+    <logger name="net.sf.persism" level="WARN"/>
     <!-- SET TO DEBUG to log the SQL statements Persism produces -->
-    <logger name="net.sf.persism.SQL" level="DEBUG">
+    <logger name="net.sf.persism.SQL" level="OFF">
         <appender-ref ref="SQL"/>
     </logger>
     <logger name="net.sf.persism.Benchmarks" level="WARN"/>

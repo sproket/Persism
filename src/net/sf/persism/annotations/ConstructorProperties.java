@@ -9,7 +9,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 /**
  * Copy of the ConstructorProperties from java.beans package.
- * Replicated inside Persism to remove java.desktop from the module.
+ * Replicated inside Persism to remove java.desktop dependency from the module.
  */
 @Documented
 @Target(CONSTRUCTOR)
@@ -17,4 +17,5 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 public @interface ConstructorProperties {
 
     String[] value();
+    String name() default "";
 }

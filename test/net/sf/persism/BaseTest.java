@@ -4,6 +4,8 @@ import junit.framework.TestCase;
 import net.jodah.typetools.TypeResolver;
 import net.sf.persism.dao.*;
 import net.sf.persism.dao.records.*;
+import net.sf.persism.dao.DepartmentValue;
+import net.sf.persism.dao.OrderValue;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -16,8 +18,8 @@ import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
 import java.math.BigDecimal;
 import java.nio.file.Files;
-import java.sql.Date;
 import java.sql.*;
+import java.sql.Date;
 import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -511,7 +513,7 @@ public abstract class BaseTest extends TestCase {
 
         c = getCanonicalConstructor(CustomerOrder.class);
         assertNull(c); // should be null - this is not a record
-        log.info("OBJECT: " + debugConstructor(c));
+        log.info("CustomerOrder OBJECT: " + debugConstructor(c));
 
         CustomerOrderRec cor = new CustomerOrderRec("1", "name", "desc", 123L, LocalDateTime.now(), null, false);
         log.info(cor);
@@ -539,8 +541,38 @@ public abstract class BaseTest extends TestCase {
         sql = sb.toString();
         log.info("testQueryResultRecord: " + sql);
 
-        var fail = session.query(CustomerOrderRec.class, sql(sql));
-        log.warn("testQueryResultRecord: " + fail);
+        var list = session.query(CustomerOrderRec.class, sql(sql));
+        log.warn("testQueryResultRecord: " + list);
+
+        // select other constructor "customerId", "companyName", "description", "orderId"
+        sb = new StringBuilder();
+
+        sb.append("SELECT c.Customer_ID, c.Company_Name, o.ID Order_ID, o.Name AS Description ");
+        sb.append(" FROM Orders o");
+        sb.append(" JOIN Customers c ON o.Customer_ID = c.Customer_ID");
+
+        sql = sb.toString();
+        log.info("testQueryResultRecord: " + sql);
+
+        var list2 = session.query(CustomerOrderRec.class, sql(sql));
+        log.warn("testQueryResultRecord: " + list2);
+
+        // Fail this one no match constructor
+        sb = new StringBuilder();
+
+        sb.append("SELECT c.Customer_ID, c.Company_Name, o.Name AS Description ");
+        sb.append(" FROM Orders o");
+        sb.append(" JOIN Customers c ON o.Customer_ID = c.Customer_ID");
+
+        sql = sb.toString();
+        log.info("testQueryResultRecord: " + sql);
+
+        try {
+            session.query(CustomerOrderRec.class, sql(sql));
+        } catch (Exception e) {
+            log.warn(e.getMessage());
+            assertEquals("s/b 'Could not find a constructor for class: net.sf.persism.dao.records.CustomerOrderRec properties: [customerId, companyName, description]'", "Could not find a constructor for class: net.sf.persism.dao.records.CustomerOrderRec properties: [customerId, companyName, description]", e.getMessage());
+        }
 
     }
 
@@ -1998,6 +2030,53 @@ public abstract class BaseTest extends TestCase {
         session.fetch(department);
         log.warn("what is type? from 1: " + department.getSomeType());
         assertEquals("s/b '1'", '1', department.getSomeType());
+
+        // fetch value version
+        var depValue = session.fetch(DepartmentValue.class, params(2));
+        log.warn("fetched dep: " + depValue);
+
+        // fail fetch the other way - not supported
+        try {
+            session.fetch(depValue);
+        } catch (PersismException e) {
+            log.warn(e.getMessage());
+            assertEquals("s/b ?", "class net.sf.persism.dao.DepartmentValue: FETCH operation not supported for value types", e.getMessage());
+        }
+
+        // try query
+        var deps = session.query(DepartmentValue.class);
+        log.warn("queried deps:" + deps);
+
+        // todo insert update delete
+
+        DepartmentValue departmentValue = new DepartmentValue(3, "test", true);
+        var result = session.insert(departmentValue);
+        assertSame(departmentValue, result.dataObject());
+    }
+
+    public void testOrderValue() {
+        OrderValue orderValue = new OrderValue(1, "the order", LocalDate.now(), "cist", LocalDateTime.now(), true, false, false, false);
+        var result = session.insert(orderValue);
+        log.warn("order before " + orderValue + " after " + result.dataObject());
+
+        // this could fail because of LocalDateTime comparison. DBs don't store with the same ms precision. We are using SECONDS in the OrderValue equals method
+        assertEquals("should fail?", orderValue, result.dataObject());
+
+        orderValue = result.dataObject();
+
+        OrderValue orderValue2 = new OrderValue(1, "the changed order", orderValue.getCreated(), orderValue.getCustomerId(), orderValue.getDatePaid(), true, orderValue.isPrepaid(), orderValue.isCollect(), orderValue.isCancelled());
+        result = session.update(orderValue2);
+        assertEquals("s/b same keeping original LocalDateTime value as stored before", orderValue2, result.dataObject());
+
+        try {
+            session.fetch(orderValue);
+        } catch (PersismException e) {
+            assertEquals("s/b class net.sf.persism.dao.OrderValue: FETCH operation not supported for value types", "class net.sf.persism.dao.OrderValue: FETCH operation not supported for value types", e.getMessage());
+        }
+
+        orderValue = session.fetch(OrderValue.class, params(1));
+        assertEquals("s/b 'the changed order'", "the changed order", orderValue.getName());
+
     }
 
     public void testInvoice() {

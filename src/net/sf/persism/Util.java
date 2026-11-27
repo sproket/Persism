@@ -91,10 +91,6 @@ final class Util {
         return sb.toString();
     }
 
-    public static <T> boolean isRecord(Class<T> objectClass) {
-        return objectClass.isRecord();
-    }
-
     public static void trimArray(String[] arr) {
         // forget regex....
         for (int j = 0; j < arr.length; j++) {

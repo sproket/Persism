@@ -3,6 +3,7 @@ package net.sf.persism;
 /**
  * Indicates that Persism should keep track of changed columns in order to only include those columns in the SQL UPDATE statement.
  * You can use this interface in situations where you can't or don't want your data objects to inherit PersistableObject.
+ * <p><b>Not for use with records, value records or value classes.</b></p>
  *
  * @author Dan Howard
  * @see PersistableObject PersistableObject for implementation.

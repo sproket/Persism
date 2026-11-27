@@ -10,7 +10,6 @@ import java.util.*;
 import static net.sf.persism.Parameters.none;
 import static net.sf.persism.Parameters.params;
 import static net.sf.persism.SQL.sql;
-import static net.sf.persism.Util.isRecord;
 
 /**
  * Performs various read and write operations in the database.
@@ -117,8 +116,12 @@ public final class Session implements AutoCloseable {
             throw new PersismException(Message.OperationNotSupportedForJavaType.message(objectClass, "FETCH"));
         }
 
-        if (isRecord(objectClass)) {
+        if (objectClass.isRecord()) {
             throw new PersismException(Message.OperationNotSupportedForRecord.message(objectClass, "FETCH"));
+        }
+
+        if (objectClass.isValue()) {
+            throw new PersismException(Message.OperationNotSupportedForValue.message(objectClass, "FETCH"));
         }
 
         if (objectClass.getAnnotation(View.class) != null) {
@@ -255,7 +258,7 @@ public final class Session implements AutoCloseable {
     <T> T fetch(Class<T> objectClass, SQL sql, Parameters parameters, boolean isRoot) {
         // If we know this type it means it's a primitive type. Not a DAO so we use a different rule to read those
         boolean isPOJO = JavaType.getType(objectClass) == null;
-        boolean isRecord = isPOJO && isRecord(objectClass);
+        boolean isRecordOrValue = isPOJO && (objectClass.isRecord() || objectClass.isValue());
 
         helper.checkIfStoredProcOrSQL(objectClass, sql);
 
@@ -273,8 +276,8 @@ public final class Session implements AutoCloseable {
             }
 
             if (result.rs.next()) {
-                if (isRecord) {
-                    RecordInfo<T> recordInfo = new RecordInfo<>(objectClass, properties, result.rs);
+                if (isRecordOrValue) {
+                    RecordInfo<T> recordInfo = new RecordInfo<>(objectClass, properties, result.rs.getMetaData());
                     var record = reader.readRecord(recordInfo, result.rs);
                     helper.handleJoins(record, objectClass, sql, parameters, isRoot);
                     if (record instanceof InitializeEvent initializeEvent) {
@@ -416,7 +419,7 @@ public final class Session implements AutoCloseable {
 
         // If we know this type it means it's a primitive type. Not a DAO so we use a different rule to read those
         boolean isPOJO = JavaType.getType(objectClass) == null;
-        boolean isRecord = isPOJO && isRecord(objectClass);
+        boolean isRecordOrValue = isPOJO && (objectClass.isRecord() || objectClass.isValue());
 
         long now = System.currentTimeMillis();
         JDBCResult result = JDBCResult.DEFAULT;
@@ -432,8 +435,8 @@ public final class Session implements AutoCloseable {
                 }
             }
 
-            if (isRecord) {
-                RecordInfo<T> recordInfo = new RecordInfo<>(objectClass, properties, result.rs);
+            if (isRecordOrValue) {
+                RecordInfo<T> recordInfo = new RecordInfo<>(objectClass, properties, result.rs.getMetaData());
                 while (result.rs.next()) {
                     var record = reader.readRecord(recordInfo, result.rs);
                     list.add(record);
@@ -546,7 +549,7 @@ public final class Session implements AutoCloseable {
         helper.checkIfOkForWriteOperation(objectClass, "UPDATE");
 
         List<String> primaryKeys = metaData.getPrimaryKeys(objectClass, connection);
-        if (primaryKeys.size() == 0) {
+        if (primaryKeys.isEmpty()) {
             throw new PersismException(Message.TableHasNoPrimaryKeys.message("UPDATE", metaData.getTableInfo(objectClass).name(), objectClass.getName()));
         }
 
@@ -656,6 +659,7 @@ public final class Session implements AutoCloseable {
 
         ConnectionType connectionType = metaData.getConnectionType();
 
+        boolean isRecordOrValue = objectClass.isRecord() || objectClass.isValue();
         try {
             // These keys should always be in sorted order. What order? s/b column order defined by the Table in the DB
             Map<String, PropertyInfo> properties = metaData.getTableColumnsPropertyInfo(objectClass, connection);
@@ -733,7 +737,7 @@ public final class Session implements AutoCloseable {
                     }
                     value = converter.convert(value, valueType, column);
                     // Set property ONLY FOR NON-RECORDS.
-                    if (!isRecord(objectClass)) {
+                    if (!isRecordOrValue) {
                         propertyInfo.setValue(object, value);
                     }
                     primaryKeyValues.add(value);
@@ -741,10 +745,8 @@ public final class Session implements AutoCloseable {
             }
             Util.cleanup(st, rs);
 
-            boolean isRecord = isRecord(objectClass);
-
             // If it's a record we can't assign the autoinc - we need a refresh
-            if (!generatedKeys.isEmpty() && isRecord) {
+            if (!generatedKeys.isEmpty() && isRecordOrValue) {
                 refreshAfterInsert = true;
             }
 
@@ -752,7 +754,7 @@ public final class Session implements AutoCloseable {
             if (refreshAfterInsert) {
                 // these 2 fetches need a fetchAfterInsert flag
                 // Read the full object back to update any properties which had defaults
-                if (isRecord) {
+                if (isRecordOrValue) {
                     SQL sql = new SQL(metaData.getDefaultSelectStatement(objectClass, connection));
                     returnObject = fetch(objectClass, sql, params(primaryKeyValues.toArray()));
                 } else {

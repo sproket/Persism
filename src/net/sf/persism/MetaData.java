@@ -113,7 +113,8 @@ final class MetaData {
         // Not for @NotTable classes
         assert objectClass.getAnnotation(NotTable.class) == null;
 
-        if (!objectClass.isRecord()) {
+        boolean isRecordOrValue = objectClass.isRecord() || objectClass.isValue();
+        if (!isRecordOrValue) {
             try {
                 Object instance = objectClass.getDeclaredConstructor().newInstance();
                 cleanInstances.put(objectClass, instance);
@@ -537,6 +538,11 @@ final class MetaData {
 
         String sql;
         if (object instanceof Persistable<?> pojo) {
+
+            if (object.getClass().isValue() || object.getClass().isRecord()) {
+                log.warn("Can't update object of type " + object.getClass());
+            }
+
             Map<String, PropertyInfo> changes = getChangedProperties(pojo, connection);
             if (changes.isEmpty()) {
                 throw new NoChangesDetectedForUpdateException();
