@@ -68,18 +68,18 @@ final class Reader {
         return (T) object;
     }
 
-    <T> T readRecord(RecordInfo<T> recordInfo, ResultSet rs) throws SQLException, IOException, InvocationTargetException, InstantiationException, IllegalAccessException, IllegalArgumentException {
+    <T> T readRecord(Preinitializer<T> initializer, ResultSet rs) throws SQLException, IOException, InvocationTargetException, InstantiationException, IllegalAccessException, IllegalArgumentException {
 
         long now;
         now = System.nanoTime();
 
         ResultSetMetaData rsmd = rs.getMetaData();
-        List<Object> constructorParams = new ArrayList<>(recordInfo.propertyInfoByConstructorOrder().keySet().size());
+        List<Object> constructorParams = new ArrayList<>(initializer.propertyInfoByConstructorOrder().size());
 
-        for (String col : recordInfo.propertyInfoByConstructorOrder().keySet()) {
-            Class<?> returnType = recordInfo.propertyInfoByConstructorOrder().get(col).field.getType();
+        for (String col : initializer.propertyInfoByConstructorOrder().keySet()) {
+            Class<?> returnType = initializer.propertyInfoByConstructorOrder().get(col).field.getType();
 
-            int ncol = recordInfo.ordinals().get(col);
+            int ncol = initializer.ordinals().get(col);
             Object value = readColumn(rs, ncol, rsmd.getColumnType(ncol), rsmd.getColumnLabel(ncol), returnType);
             if (value == null && returnType.isPrimitive()) {
                 // Set null primitives to their default, otherwise the constructor will not be found
@@ -92,7 +92,7 @@ final class Reader {
 
         try {
             //noinspection
-            return recordInfo.constructor().newInstance(constructorParams.toArray());
+            return initializer.constructor().newInstance(constructorParams.toArray());
         } finally {
             blog.debug("time to get readRecord: %s", (System.nanoTime() - now));
         }

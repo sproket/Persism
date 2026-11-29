@@ -277,8 +277,8 @@ public final class Session implements AutoCloseable {
 
             if (result.rs.next()) {
                 if (isRecordOrValue) {
-                    RecordInfo<T> recordInfo = new RecordInfo<>(objectClass, properties, result.rs.getMetaData());
-                    var record = reader.readRecord(recordInfo, result.rs);
+                    Preinitializer<T> initializer = Preinitializer.getInstance(objectClass, properties, result.rs.getMetaData());
+                    var record = reader.readRecord(initializer, result.rs);
                     helper.handleJoins(record, objectClass, sql, parameters, isRoot);
                     if (record instanceof InitializeEvent initializeEvent) {
                         initializeEvent.onInitialized();
@@ -436,14 +436,14 @@ public final class Session implements AutoCloseable {
             }
 
             if (isRecordOrValue) {
-                RecordInfo<T> recordInfo = new RecordInfo<>(objectClass, properties, result.rs.getMetaData());
+                Preinitializer<T> initializer = Preinitializer.getInstance(objectClass, properties, result.rs.getMetaData());
                 while (result.rs.next()) {
-                    var record = reader.readRecord(recordInfo, result.rs);
+                    var record = reader.readRecord(initializer, result.rs);
                     list.add(record);
                 }
             } else if (isPOJO) {
                 verifyPropertyInfoForQuery(objectClass, properties, result.rs);
-                while (result.rs.next()) { // here it fails?
+                while (result.rs.next()) {
                     var pojo = objectClass.getDeclaredConstructor().newInstance();
                     list.add(reader.readObject(pojo, properties, result.rs));
                 }

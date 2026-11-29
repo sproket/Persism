@@ -7,21 +7,27 @@ import java.lang.reflect.Parameter;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import static net.sf.persism.Util.listEqualsIgnoreOrder;
 
-// todo Cache RecordInfo
-class RecordInfo<T> {
+final class Preinitializer<T> {
 
-    private static final Log log = Log.getLogger(RecordInfo.class);
-
+    private static final Log log = Log.getLogger(Preinitializer.class);
 
     private final Map<String, PropertyInfo> propertyInfoByConstructorOrder;
     private final Constructor<T> constructor;
     private final Map<String, Integer> ordinals;
 
-    public RecordInfo(Class<T> objectClass, Map<String, PropertyInfo> properties, ResultSetMetaData rsmd) throws SQLException {
+     private static final Map<String, Preinitializer<?>> instances = new ConcurrentHashMap<>(32);
+
+    public static <T> Preinitializer<T> getInstance(Class<T> objectClass, Map<String, PropertyInfo> properties, ResultSetMetaData rsmd) throws SQLException {
+        // IF cache ordinals and propertyInfoByConstructorOrder need to be reset
+        return new Preinitializer<T>(objectClass, properties, rsmd);
+    }
+
+    private Preinitializer(Class<T> objectClass, Map<String, PropertyInfo> properties, ResultSetMetaData rsmd) throws SQLException {
         // resultset may not have columns in the proper order
         // resultset may not have all columns
         // get column order based on which properties are found
