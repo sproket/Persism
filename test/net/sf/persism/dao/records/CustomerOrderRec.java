@@ -25,7 +25,7 @@ public record CustomerOrderRec(String customerId,
         System.out.println("CustomerOrderRec canonical constructor...");
     }
 
-    @ConstructorProperties(value={"customerId", "companyName", "description", "orderId"}, name="1")
+    @ConstructorProperties({"customerId", "companyName", "description", "orderId"})
     public CustomerOrderRec(String customerId, String companyName, String description, long orderId) {
         this(customerId, companyName, description, orderId, null, null, false);
     }
@@ -47,7 +47,8 @@ public record CustomerOrderRec(String customerId,
     // smaller missing dateCreated and different order
     // c.Customer_ID, c.Company_Name, o.ID Order_ID, o.Name AS Description, o.Date_Paid, o.PAID
     // will work with
-    @ConstructorProperties(value={"paid", "description", "customerId", "companyName", "orderId", "datePaid"}, name="2")
+    //@ConstructorProperties(value={"paid", "description", "customerId", "companyName", "orderId", "datePaid"}, name="2")
+    @java.beans.ConstructorProperties({"paid", "description", "customerId", "companyName", "orderId", "datePaid"})
     public CustomerOrderRec(boolean paid, String description, String customerId, String companyName, long orderId, Date datePaid) {
         this(customerId, companyName, description, orderId, LocalDateTime.now(), datePaid, paid);
     }

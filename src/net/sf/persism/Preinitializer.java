@@ -2,7 +2,9 @@ package net.sf.persism;
 
 import net.sf.persism.annotations.ConstructorProperties;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Parameter;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -19,8 +21,6 @@ final class Preinitializer<T> {
     private final Map<String, PropertyInfo> propertyInfoByConstructorOrder;
     private final Constructor<T> constructor;
     private final Map<String, Integer> ordinals;
-
-     private static final Map<String, Preinitializer<?>> instances = new ConcurrentHashMap<>(32);
 
     public static <T> Preinitializer<T> getInstance(Class<T> objectClass, Map<String, PropertyInfo> properties, ResultSetMetaData rsmd) throws SQLException {
         // IF cache ordinals and propertyInfoByConstructorOrder need to be reset
@@ -88,38 +88,19 @@ final class Preinitializer<T> {
                 propertyNames.clear();
                 propertyNames.addAll(parameterNames);
                 selectedConstructor = constructor;
-                log.warn(objectClass.getName() + " root constructor found ", new Throwable(""));
+                log.debug(objectClass.getName() + " root constructor found ", new Throwable(""));
                 break;
             }
 
-//            // Check with ConstructorProperties
-//            // todo check for className to support older versions - we'll assume the .value() is an array like this one.
-//            for (Annotation annotation : constructor.getAnnotations()) {
-//                if (annotation.annotationType().getSimpleName().equals("ConstructorProperties")) {
-//                    try {
-//                        var method = annotation.annotationType().getDeclaredMethod("value");
-//                        Object value = method.invoke(annotation);
-//                        IO.println("MOO " + method.getName() + " " + value);
-//                        List<String> list = Arrays.asList((String[]) value);
-//                        IO.println("MOO " + method.getName() + " " + value + " " + list);
-//                    } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
-//                        throw new RuntimeException(e);
-//                    }
-//                }
-//            }
-
-            ConstructorProperties constructorProperties = constructor.getAnnotation(ConstructorProperties.class);
-            if (constructorProperties != null) {
-
-                parameterNames = Arrays.asList(constructorProperties.value());
-                if (listEqualsIgnoreOrder(propertyNames, parameterNames)) {
-                    log.warn("ConstructorProperties found " + constructorProperties.name() + " " + parameterNames, new Throwable(""));
-                    // re-arrange the propertyNames to match parameterNames
-                    propertyNames.clear();
-                    propertyNames.addAll(parameterNames);
-                    selectedConstructor = constructor;
-                    break;
-                }
+            // Check with ConstructorProperties
+            parameterNames = getConstructorPropertyNames(constructor);
+            if (listEqualsIgnoreOrder(propertyNames, parameterNames)) {
+                log.debug(objectClass.getName() + " ConstructorProperties found " + parameterNames, new Throwable(""));
+                // re-arrange the propertyNames to match parameterNames
+                propertyNames.clear();
+                propertyNames.addAll(parameterNames);
+                selectedConstructor = constructor;
+                break;
             }
         }
 
@@ -128,6 +109,29 @@ final class Preinitializer<T> {
         }
         return selectedConstructor;
 
+    }
+
+    // Check our annotation and if not found check if an annotation has the same name (which would be Desktop version)
+    private List<String> getConstructorPropertyNames(Constructor<T> constructor) {
+        ConstructorProperties constructorProperties = constructor.getAnnotation(ConstructorProperties.class);
+        if (constructorProperties != null) {
+            return Arrays.asList(constructorProperties.value());
+        }
+
+        for (Annotation annotation : constructor.getAnnotations()) {
+            if (annotation.annotationType().getSimpleName().equals("ConstructorProperties")) {
+                try {
+
+                    var method = annotation.annotationType().getDeclaredMethod("value");
+                    Object value = method.invoke(annotation);
+                    return Arrays.asList((String[]) value);
+
+                } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        return Collections.emptyList();
     }
 
     public Map<String, PropertyInfo> propertyInfoByConstructorOrder() {
