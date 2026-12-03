@@ -7,7 +7,12 @@ import net.sf.persism.annotations.Table;
 import java.util.List;
 
 @Table("People")
-public class ExtendedPerson extends Person {
+public final class ExtendedPerson {
+    private Integer id;
+    private String name;
+    private int motherId;
+    private int fatherId;
+
 
     @Join(to = Person.class, onProperties = "motherId", toProperties = "id")
     private Person mother;
@@ -29,4 +34,29 @@ public class ExtendedPerson extends Person {
         return father;
     }
 
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getMotherId() {
+        return motherId;
+    }
+
+    public int getFatherId() {
+        return fatherId;
+    }
+
+    @Override
+    public String toString() {
+        return "ExtendedPerson{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", mother=" + mother +
+                ", father=" + father +
+                '}';
+    }
 }

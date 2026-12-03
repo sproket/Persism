@@ -5,7 +5,6 @@ import net.sf.persism.annotations.Table;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 // value classes make no sense to use Persistable
@@ -87,18 +86,17 @@ public value class OrderValue {
         return isCancelled;
     }
 
-    // Compare LocalDateTime to SECONDS precision TODO THIS WILL NPE on a null datePaid!
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof OrderValue that)) return false;
         return id == that.id && prepaid == that.prepaid && isCollect == that.isCollect && isCancelled == that.isCancelled && something == that.something &&
                 Objects.equals(name, that.name) && Objects.equals(created, that.created) && Objects.equals(customerId, that.customerId) &&
-                Objects.equals(datePaid.truncatedTo(ChronoUnit.SECONDS), that.datePaid.truncatedTo(ChronoUnit.SECONDS)) && Objects.equals(paid, that.paid);
+                Objects.equals(datePaid, that.datePaid) && Objects.equals(paid, that.paid);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, created, customerId, datePaid.truncatedTo(ChronoUnit.SECONDS), paid, prepaid, isCollect, isCancelled, something);
+        return Objects.hash(id, name, created, customerId, datePaid, paid, prepaid, isCollect, isCancelled, something);
     }
 
     @Override
@@ -108,7 +106,7 @@ public value class OrderValue {
                 ", name='" + name + '\'' +
                 ", created=" + created +
                 ", customerId='" + customerId + '\'' +
-                ", datePaid=" + datePaid.truncatedTo(ChronoUnit.SECONDS) +
+                ", datePaid=" + datePaid +
                 ", paid=" + paid +
                 ", prepaid=" + prepaid +
                 ", isCollect=" + isCollect +

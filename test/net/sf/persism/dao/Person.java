@@ -1,53 +1,53 @@
 package net.sf.persism.dao;
 
+import net.sf.persism.annotations.ConstructorProperties;
 import net.sf.persism.annotations.Table;
 
 @Table("People")
-public class Person {
-    private int id;
+public value class Person {
+    private Integer id;
     private String name;
     private int motherId;
     private int fatherId;
 
-    public int getId() {
-        return id;
+    @ConstructorProperties({"id", "name", "motherId", "fatherId"})
+    public Person(Integer id, String name, int motherId, int fatherId) {
+        this.id = id;
+        this.name = name;
+        this.motherId = motherId;
+        this.fatherId = fatherId;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public Person(String name) {
+        this.name = name;
+        this.id = null;
+        this.motherId = 0;
+        this.fatherId = 0;
+    }
+
+    public Integer getId() {
+        return id;
     }
 
     public String getName() {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public int getMotherId() {
         return motherId;
-    }
-
-    public void setMotherId(int motherId) {
-        this.motherId = motherId;
     }
 
     public int getFatherId() {
         return fatherId;
     }
 
-    public void setFatherId(int fatherId) {
-        this.fatherId = fatherId;
-    }
-
     @Override
     public String toString() {
         return "Person{" +
-               "id=" + id +
-               ", name='" + name + '\'' +
-               ", motherId=" + motherId +
-               ", fatherId=" + fatherId +
-               '}';
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", motherId=" + motherId +
+                ", fatherId=" + fatherId +
+                '}';
     }
 }

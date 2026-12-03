@@ -454,19 +454,15 @@ to the database URL (example: jdbc:h2:~/test;IGNORECASE=TRUE).
         executeCommand(sql, con);
     }
 
+    // todo move to BaseTest? why only h2?
     public void testPeople() {
-        Person fred = new Person();
-        fred.setName("Fred");
-        session.insert(fred);
+        Person fred = new Person( "Fred");
+        fred = session.insert(fred).dataObject();
 
-        Person wilma = new Person();
-        wilma.setName("Wilma");
-        session.insert(wilma);
+        Person wilma = new Person("Wilma");
+        wilma = session.insert(wilma).dataObject();
 
-        Person pebbles = new Person();
-        pebbles.setName("Pebbles");
-        pebbles.setFatherId(fred.getId());
-        pebbles.setMotherId(wilma.getId());
+        Person pebbles = new Person(null, "Pebbles", wilma.getId(), fred.getId());
         session.insert(pebbles);
 
         System.out.println(session.query(ExtendedPerson.class));

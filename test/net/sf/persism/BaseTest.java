@@ -2055,7 +2055,7 @@ public abstract class BaseTest extends TestCase {
     }
 
     public void testOrderValue() {
-        OrderValue orderValue = new OrderValue(1, "the order", LocalDate.now(), "cist", LocalDateTime.now(), true, false, false, false);
+        OrderValue orderValue = new OrderValue(1, "the order", LocalDate.now(), "cist", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS), true, false, false, false);
         var result = session.insert(orderValue);
         log.warn("order before " + orderValue + " after " + result.dataObject());
 

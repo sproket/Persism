@@ -298,3 +298,6 @@ support rainbowgum logger
 remove Derby and JTDS and add DuckDB
 
 logback-classic 1.2.9 update to 1.6.6 shows missing dep error on slf4j - might not matter.
+
+support non value classes which have defined non-default constructor?
+
