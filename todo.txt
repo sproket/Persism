@@ -291,10 +291,10 @@ DONE store an instances of classes (not records) for use with fetch to get clean
 
 todo 3.0
 DONE Remove dep on java.desktop for annotation
-new tests for value records
-new tests for value classes which need to use the ConstructorTag annotation which we should copy into our lib to get rid of module dep
+new tests for value records and value classes
+DONE ConstructorProperties annotation copy into our lib to get rid of module dep
 fix new many to one duping objects just keep the single instances and set them
-support rainbowgum logger
+N/A support rainbowgum logger - nothing to do here
 remove Derby and JTDS and add DuckDB
 
 logback-classic 1.2.9 update to 1.6.6 shows missing dep error on slf4j - might not matter.

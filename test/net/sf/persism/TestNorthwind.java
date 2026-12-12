@@ -7,11 +7,11 @@ import net.sf.persism.dao.northwind.*;
 import javax.imageio.ImageIO;
 import java.io.File;
 import java.sql.*;
+import java.sql.Date;
 import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 
 import static net.sf.persism.Parameters.params;
 import static net.sf.persism.SQL.sql;
@@ -101,6 +101,42 @@ public class TestNorthwind extends TestCase {
 
         customers = session.query(Customer.class, where(":country = ?").limit(5), params("USA"));
         log.info("top 5 customers with where " + customers.size());
+
+        customers = session.query(Customer.class); // all
+
+        // This part tests that many to 1 doesn't create duplicate objects (verify with == instead of equals)
+        Map<Integer, List<Product>> products = new HashMap<>();
+
+        for (var customer : customers) {
+            for (var order : customer.getOrders()) {
+                for (var detail : order.getDetails()) {
+                    if (products.containsKey(detail.getProductId())) {
+                        List<Product> list = products.get(detail.getProductId());
+                        list.add(detail.getProduct());
+                    } else {
+                        List<Product> list = new ArrayList<>();
+                        products.put(detail.getProductId(), list);
+                        list.add(detail.getProduct());
+                    }
+                }
+            }
+        }
+        for (int productId : products.keySet()) {
+            var list = products.get(productId);
+            // System.out.println("size " + list.size());
+            for (int j = 1; j < list.size(); j++) {
+                var p1 = list.get(j);
+                var p2 = list.get(j - 1);
+
+//                System.out.println(p1 + " " + p2);
+                assert p1 == p2: "should be equal memory";
+            }
+        }
+
+  //      System.out.println(products);
+
+        Customer customer = session.fetch(Customer.class, where(":country = ?"), params("USA"));
+        System.out.println(customer);
     }
 
     public void testCustomers() {
@@ -176,16 +212,16 @@ public class TestNorthwind extends TestCase {
 
 
     static final String ORDER_QUERY = "SELECT o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate, " +
-                                      "o.RequiredDate, o.ShippedDate, d.ProductID,  " +
-                                      "d.UnitPrice, d.Quantity, d.Discount,  " +
-                                      "e.LastName + ', ' + e.FirstName EmployeeName, " +
-                                      "c.CompanyName CustomerName, " +
-                                      "p.ProductName " +
-                                      "FROM Orders o " +
-                                      "JOIN \"Order Details\" d ON o.OrderID = d.OrderID " +
-                                      "JOIN Employees e ON o.EmployeeID = e.EmployeeID " +
-                                      "JOIN Customers c ON o.CustomerID = c.CustomerID " +
-                                      "JOIN Products p ON d.ProductID = p.ProductID ";
+            "o.RequiredDate, o.ShippedDate, d.ProductID,  " +
+            "d.UnitPrice, d.Quantity, d.Discount,  " +
+            "e.LastName + ', ' + e.FirstName EmployeeName, " +
+            "c.CompanyName CustomerName, " +
+            "p.ProductName " +
+            "FROM Orders o " +
+            "JOIN \"Order Details\" d ON o.OrderID = d.OrderID " +
+            "JOIN Employees e ON o.EmployeeID = e.EmployeeID " +
+            "JOIN Customers c ON o.CustomerID = c.CustomerID " +
+            "JOIN Products p ON d.ProductID = p.ProductID ";
 
     public void testQuery() {
 
@@ -308,7 +344,6 @@ public class TestNorthwind extends TestCase {
                 } catch (PersismException e) {
                     log.warn(e.getMessage(), e);
                 }
-
 
 
 // remove orders and details for 'MOO'

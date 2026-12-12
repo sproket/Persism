@@ -1,9 +1,11 @@
 package net.sf.persism.dao.northwind;
 
-import net.sf.persism.annotations.NotColumn;
+import net.sf.persism.annotations.Join;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Comments for Order go here.
@@ -29,6 +31,9 @@ public class Order {
     private String shipRegion;
     private String shipPostalCode;
     private String shipCountry;
+
+    @Join(to = OrderDetail.class, onProperties = "orderId", toProperties = "orderId")
+    List<OrderDetail> details = new ArrayList<>();
 
     public int getOrderId() {
         return orderId;
@@ -140,5 +145,9 @@ public class Order {
 
     public void setShipCountry(String shipCountry) {
         this.shipCountry = shipCountry;
+    }
+
+    public List<OrderDetail> getDetails() {
+        return details;
     }
 }

@@ -20,7 +20,7 @@ final class JoinInfo {
     private Class<?> childClass;
     private final PropertyInfo joinProperty;
     private final boolean caseSensitive;
-    private final boolean parentIsAQuery;
+    private final boolean parentIsACollection;
     private boolean reversed = false;
 
     private JoinInfo(JoinInfo other) {
@@ -32,7 +32,7 @@ final class JoinInfo {
         childClass = other.childClass;
         joinProperty = other.joinProperty;
         caseSensitive = other.caseSensitive;
-        parentIsAQuery = other.parentIsAQuery;
+        parentIsACollection = other.parentIsACollection;
         reversed = other.reversed;
     }
 
@@ -52,7 +52,7 @@ final class JoinInfo {
         childClass = joinAnnotation.to();
         this.parentClass = parentClass;
 
-        parentIsAQuery = Collection.class.isAssignableFrom(parent.getClass());
+        parentIsACollection = Collection.class.isAssignableFrom(parent.getClass());
 
         parentProperties = new ArrayList<>(parentPropertyNames.length);
         childProperties = new ArrayList<>(childPropertyNames.length);
@@ -107,12 +107,12 @@ final class JoinInfo {
         for (JoinInfo joinInfo : joinInfos) {
             if (joinInfo.joinProperty().equals(joinProperty) && joinInfo.parentClass().equals(parentClass)) {
                 if (Collection.class.isAssignableFrom(parent.getClass())) {
-                    if (joinInfo.parentIsAQuery()) {
+                    if (joinInfo.parentIsACollection()) {
                         foundInfo = joinInfo;
                         break;
                     }
                 } else {
-                    if (!joinInfo.parentIsAQuery()) {
+                    if (!joinInfo.parentIsACollection()) {
                         foundInfo = joinInfo;
                         break;
                     }
@@ -158,8 +158,8 @@ final class JoinInfo {
         return caseSensitive;
     }
 
-    public boolean parentIsAQuery() {
-        return parentIsAQuery;
+    public boolean parentIsACollection() {
+        return parentIsACollection;
     }
 
     public PropertyInfo joinProperty() {
@@ -178,7 +178,7 @@ final class JoinInfo {
                 ", Parent class=" + parentClass.getSimpleName() +
                 ", Child class=" + childClass.getSimpleName() +
                 ", Join property name=" + joinProperty.propertyName +
-                ", Is parent a query?=" + parentIsAQuery +
+                ", Is parent a query?=" + parentIsACollection +
                 ", Is reversed?=" + reversed +
                 '}';
     }

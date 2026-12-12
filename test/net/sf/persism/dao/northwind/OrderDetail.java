@@ -1,5 +1,7 @@
 package net.sf.persism.dao.northwind;
 
+import net.sf.persism.annotations.Join;
+
 import java.math.BigDecimal;
 
 /**
@@ -15,6 +17,9 @@ public class OrderDetail {
     private double unitPrice;
     private int quantity;
     private double discount;
+
+    @Join(to = Product.class, onProperties = "productId", toProperties = "productId")
+    private Product product;
 
     public int getOrderId() {
         return orderId;
@@ -54,5 +59,9 @@ public class OrderDetail {
 
     public void setDiscount(double discount) {
         this.discount = discount;
+    }
+
+    public Product getProduct() {
+        return product;
     }
 }

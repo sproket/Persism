@@ -522,7 +522,7 @@ final class SessionHelper {
         for (PropertyInfo joinProperty : joinProperties) {
             Join joinAnnotation = (Join) joinProperty.getAnnotation(Join.class);
             JoinInfo joinInfo = JoinInfo.getInstance(joinAnnotation, joinProperty, parent, parentClass);
-            if (joinInfo.parentIsAQuery()) {
+            if (joinInfo.parentIsACollection()) {
                 // We expect this method not to be called if the result query has 0 rows.
                 assert !((Collection<?>) parent).isEmpty();
             }
@@ -537,10 +537,10 @@ final class SessionHelper {
 
             // TODO what if root is a general query - not a table. Blowing up.... fail with no primary key
             // todo limit > 0 with fetch? makes no sense
-            if (isRoot && (parentSql.limit > 0 || !joinInfo.parentIsAQuery())) {
+            if (isRoot && (parentSql.limit > 0 || !joinInfo.parentIsACollection())) {
                 // log.warn("original where: " + parentWhere + " " + parentParams);
                 // replace parent where with IN (ID, ID, ID) - replace parameters with keys
-                if (joinInfo.parentIsAQuery()) {
+                if (joinInfo.parentIsACollection()) {
                     Collection<?> list = (Collection<?>) parent;
                     parentWhere = session.metaData.getPrimaryInClause(parentClass, list.size(), session.connection);
                     List<String> keys = session.metaData.getPrimaryKeys(parentClass, session.connection);
@@ -574,7 +574,7 @@ final class SessionHelper {
                 // query
                 List<?> childList = childQuery(joinInfo.childClass(), where(whereClause), parentParams);
 
-                if (joinInfo.parentIsAQuery()) {
+                if (joinInfo.parentIsACollection()) {
                     // many to many
                     List<?> parentList = (List<?>) parent;
                     stitch(joinInfo, parentList, childList);
@@ -585,7 +585,7 @@ final class SessionHelper {
 
             } else { // join to single object
 
-                if (joinInfo.parentIsAQuery()) {
+                if (joinInfo.parentIsACollection()) {
                     // many to one
                     List<?> childList = childQuery(joinInfo.childClass(), where(whereClause), parentParams);
                     stitch(joinInfo.swapParentAndChild(), childList, (List<?>) parent);
