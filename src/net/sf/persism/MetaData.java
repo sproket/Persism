@@ -671,7 +671,7 @@ final class MetaData {
         }
 
         String insertStatement;
-        if (connectionType == ConnectionType.SQLite) {
+        if (connectionType == ConnectionType.SQLite || connectionType == ConnectionType.DuckDB) {
             sbi.append("RETURNING *");
         }
         insertStatement = sbi.toString();

@@ -79,6 +79,11 @@ final class Converter {
                     break;
                 }
 
+                if (targetType == Long.class || targetType == long.class) {
+                    returnValue = Long.parseLong("" + value);
+                    break;
+                }
+
                 if (targetType == Byte.class || targetType == byte.class) {
                     log.warnNoDuplicates(Message.PossibleOverflow.message(columnName, "BYTE", "INT"));
                     returnValue = Byte.parseByte("" + value);
@@ -162,6 +167,11 @@ final class Converter {
                 if (targetType == Long.class || targetType == long.class) {
                     log.warnNoDuplicates(Message.PossibleOverflow.message(columnName, "LONG", "DOUBLE"));
                     returnValue = flt.longValue();
+                    break;
+                }
+
+                if (targetType == BigDecimal.class) {
+                    returnValue = new BigDecimal(String.valueOf(value));
                     break;
                 }
                 break;
@@ -461,6 +471,10 @@ final class Converter {
 
             case ObjectType:
                 break;
+        }
+
+        if (returnValue!= null && returnValue.getClass() != targetType) {
+            log.warn("not the same type? return type: " + returnValue.getClass() + " != " + targetType);
         }
         return returnValue;
     }

@@ -81,7 +81,7 @@ final class Log {
         String msg = message + " " + additional;
         if (!warnings.contains(msg)) {
             warnings.add(msg);
-            warn(msg);
+            warn(msg, new Throwable(""));
         }
     }
 

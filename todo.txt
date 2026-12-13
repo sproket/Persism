@@ -293,7 +293,6 @@ todo 3.0
 DONE Remove dep on java.desktop for annotation
 new tests for value records and value classes
 DONE ConstructorProperties annotation copy into our lib to get rid of module dep
-fix new many to one duping objects just keep the single instances and set them
 N/A support rainbowgum logger - nothing to do here
 remove Derby and JTDS and add DuckDB
 

@@ -27,6 +27,8 @@ enum ConnectionType {
 
     Informix(null, "", ""),
 
+    DuckDB(null, "`", "`"),
+
     Other(null, "", "")
     ;
 
@@ -93,6 +95,10 @@ enum ConnectionType {
             return Informix;
         }
 
+        if (connectionUrl.startsWith("jdbc:duckdb:")) {
+            return DuckDB;
+        }
+
         return Other;
     }
 
@@ -113,7 +119,7 @@ enum ConnectionType {
     }
 
     public boolean supportsReadingFromBlobType() {
-        return ConnectionType.Oracle == this;
+        return ConnectionType.Oracle == this || ConnectionType.DuckDB == this;
     }
 
     public boolean supportsSpacesInTableNames() {
@@ -121,6 +127,6 @@ enum ConnectionType {
     }
 
     public boolean supportsNonAutoIncGenerated() {
-        return ConnectionType.PostgreSQL == this || ConnectionType.MSSQL == this;
+        return ConnectionType.PostgreSQL == this || ConnectionType.MSSQL == this || ConnectionType.DuckDB == this;
     }
 }

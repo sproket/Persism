@@ -4,8 +4,6 @@ import junit.framework.TestCase;
 import net.jodah.typetools.TypeResolver;
 import net.sf.persism.dao.*;
 import net.sf.persism.dao.records.*;
-import net.sf.persism.dao.DepartmentValue;
-import net.sf.persism.dao.OrderValue;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -2191,9 +2189,9 @@ public abstract class BaseTest extends TestCase {
 
         session.insert(rt1);
 
-        Object paramValue = switch (session.getMetaData().getConnectionType()) { // todo verify
+        Object paramValue = switch (session.getMetaData().getConnectionType()) { // todo why do this here? It seems testing for UUID but the query wont work anyway...
             // don't really know yet.
-            case MSSQL, JTDS, UCanAccess, Informix, SQLite, Firebird, PostgreSQL -> id;
+            case MSSQL, JTDS, UCanAccess, Informix, SQLite, Firebird, PostgreSQL, DuckDB -> id;
             case MySQL, Oracle, Other, Derby, HSQLDB, H2 -> Converter.asBytes(id);
         };
 

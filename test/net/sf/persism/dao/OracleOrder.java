@@ -18,7 +18,7 @@ import java.time.LocalDate;
 public final class OracleOrder extends Order {
 
     @Override
-    public long getId() {
+    public Long getId() {
         return super.getId();
     }
 

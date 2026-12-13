@@ -352,6 +352,8 @@ final class SessionHelper {
             log.debug("setParameters PARAMS: %s", Arrays.asList(parameters));
         }
 
+        ConnectionType connectionType = session.metaData.getConnectionType();
+
         Object value; // used for conversions
         int n = 1;
         for (Object param : parameters) {
@@ -423,7 +425,11 @@ final class SessionHelper {
                         break;
 
                     case TimeType:
-                        st.setTime(n, (Time) param);
+                        if (connectionType == ConnectionType.DuckDB) {
+                            st.setString(n, "" + param);
+                        } else {
+                            st.setTime(n, (Time) param);
+                        }
                         break;
 
                     case TimestampType:
@@ -465,7 +471,7 @@ final class SessionHelper {
                         break;
 
                     case EnumType:
-                        if (session.metaData.getConnectionType() == ConnectionType.PostgreSQL) {
+                        if (connectionType == ConnectionType.PostgreSQL) {
                             st.setObject(n, param.toString(), Types.OTHER);
                         } else {
                             st.setString(n, param.toString());
@@ -473,7 +479,7 @@ final class SessionHelper {
                         break;
 
                     case UUIDType:
-                        if (session.metaData.getConnectionType() == ConnectionType.PostgreSQL) {
+                        if (connectionType == ConnectionType.PostgreSQL) {
                             st.setObject(n, param);
                         } else {
                             st.setString(n, param.toString());
@@ -491,8 +497,7 @@ final class SessionHelper {
                 // value is null
 
                 if (nullTypes.containsKey(n - 1)) { // params are 1 based
-                    var ct = session.metaData.getConnectionType();
-                    if (ct == ConnectionType.PostgreSQL) {
+                    if (connectionType == ConnectionType.PostgreSQL) {
                         st.setObject(n, null);
                     } else {
                         int sqlType = nullTypes.get(n - 1);

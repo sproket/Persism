@@ -3,7 +3,9 @@ package net.sf.persism.dao;
 import net.sf.persism.annotations.Join;
 
 public final class InvoiceLineItem {
-    private int id;
+    // was int but that will fail to set this value when you use a sequence instead of auto-inc and insert
+    private Integer id;
+
     private int invoiceId;
     private int productId;
     private int quantity;
@@ -20,11 +22,11 @@ public final class InvoiceLineItem {
         this.quantity = quantity;
     }
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
