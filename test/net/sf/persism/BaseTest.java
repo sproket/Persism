@@ -907,6 +907,7 @@ public abstract class BaseTest extends TestCase {
 
 
         try {
+            // DROP Legacy 'DEPARTMENT' table if it exists.
             executeCommand("DROP TABLE " + sd + "DEPARTMENT" + ed, con);
         } catch (Exception e) {
             System.out.println(e); // JUST ^&%&^% DROP 1

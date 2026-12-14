@@ -193,10 +193,14 @@ final class Reader {
 
 // We can't assume rs.getDate will work. SQLITE actually has a long value in here.
 // We can live with rs.getObject and the convert method will handle it.
-//                case SQLDateType:
-//                case UtilDateType:
-//                    value = rs.getDate(column);
-//                    break;
+                case SQLDateType:
+                case UtilDateType:
+                    if (metaData.getConnectionType() == ConnectionType.DuckDB) {
+                        value = rs.getDate(column);
+                    } else {
+                        value = rs.getObject(column);
+                    }
+                    break;
 
                 case StringType:
                     if (returnType == Character.class || returnType == char.class) {

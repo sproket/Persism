@@ -21,6 +21,7 @@ public class AllLocalTests {
         theTestSuite.addTestSuite(TestHSQLDB.class);
         theTestSuite.addTestSuite(TestDerby.class);
         theTestSuite.addTestSuite(TestSQLite.class);
+        theTestSuite.addTestSuite(TestDuckDB.class);
         theTestSuite.addTestSuite(TestMSAccess.class);
         theTestSuite.addTestSuite(TestMetaData.class); // because it uses derby
 
