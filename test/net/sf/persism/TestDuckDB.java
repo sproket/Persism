@@ -87,7 +87,7 @@ public class TestDuckDB extends BaseTest {
         }
 
         commands.add("CREATE TABLE Customers ( " +
-                " Customer_ID varchar(10) PRIMARY KEY UNIQUE NOT NULL, " +
+                " Customer_ID varchar(36) PRIMARY KEY DEFAULT uuidv7(), " +
                 " GROUP_ID INT NULL, " +
                 " Company_Name VARCHAR(30) NULL, " +
                 " Contact_Name VARCHAR(30) NULL, " +
@@ -287,13 +287,13 @@ public class TestDuckDB extends BaseTest {
         executeCommand("CREATE TABLE SavedGames ( " +
                 " ID VARCHAR(20) NOT NULL PRIMARY KEY, " +
                 " Name VARCHAR(100), " +
-                " Some_Date_And_Time DATETIME NULL, " +
+                " Some_Date_And_Time TIMESTAMP NULL, " +
                 " Platinum REAL NULL, " +
                 " Gold REAL NULL, " +
                 " Silver REAL NULL, " +
                 " Copper REAL NULL, " +
                 " Data VARCHAR NULL, " +
-                " WhatTimeIsIt DATETIME NULL, " +
+                " WhatTimeIsIt TIME NULL, " +
                 " SomethingBig BLOB NULL) ", con);
 
         if (isTableInDatabase("Postman", con)) {
